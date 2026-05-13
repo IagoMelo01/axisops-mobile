@@ -2,7 +2,7 @@
 
 Offline-first mobile platform for field operations, activity tracking and operational workflows.
 
-![banner]
+![Banner](assets/Banner.png)
 
 ---
 
