@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    participant APP as Mobile App (Queue)
+    participant API as XF API
+
+    APP->>API: POST /api/sync/push/checklists (1 checklist, client_uuid, photo optional)
+    API-->>APP: 200 {results.checklists[0].id, status, errors[]}
+    APP->>APP: Save mapping checklist_client_uuid -> checklist_id
+
+    loop for each answer in checklist
+        APP->>API: POST /api/sync/push/checklist-answers (1 answer, checklist_id or checklist_client_uuid, photo optional)
+        API-->>APP: 200 {results.checklist_answers[0], errors[]}
+    end
+
+    APP->>API: POST /api/sync/push/routes (1 route/RDA, client_uuid)
+    API-->>APP: 200 {results.routes[0], errors[]}
+
+    alt any item has validation error
+        APP->>APP: Mark item as NEEDS_REVIEW
+    else network or transient failure
+        APP->>APP: Keep PENDING/RETRY and retry with same client_uuid
+    end
+
+    APP->>API: GET /api/sync/pull?since=<last_server_time>&limit=500
+    API-->>APP: 200 delta payload
+    APP->>APP: Local upsert by id or client_uuid

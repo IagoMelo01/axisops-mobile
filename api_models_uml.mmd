@@ -1,0 +1,160 @@
+classDiagram
+    direction LR
+
+    class Entity {
+        +id
+        +name
+        +slug
+        +is_active
+    }
+
+    class User {
+        +id
+        +name
+        +email
+        +company_id
+        +entity_id
+        +role
+    }
+
+    class Company {
+        +id
+        +name
+        +tax_id
+        +entity_id
+    }
+
+    class City {
+        +id
+        +name
+        +state
+        +country
+        +entity_id
+    }
+
+    class Contract {
+        +id
+        +name
+        +city_id
+        +contractor_id
+        +contracted_id
+        +entity_id
+    }
+
+    class Vehicle {
+        +id
+        +company_id
+        +entity_id
+        +contract_id
+        +checklist_template_id
+        +plate
+        +make
+        +model
+    }
+
+    class VehicleRoute {
+        +id
+        +client_uuid
+        +vehicle_id
+        +contract_id
+        +user_id
+        +entity_id
+        +start_date
+        +end_date
+    }
+
+    class ChecklistTemplate {
+        +id
+        +name
+        +created_by
+        +entity_id
+    }
+
+    class ChecklistQuestion {
+        +id
+        +checklist_template_id
+        +text
+        +order
+        +entity_id
+    }
+
+    class Checklist {
+        +id
+        +client_uuid
+        +vehicle_id
+        +user_id
+        +checklist_template_id
+        +entity_id
+        +date
+        +status
+    }
+
+    class ChecklistAnswer {
+        +id
+        +client_uuid
+        +checklist_id
+        +question_id
+        +entity_id
+        +answer
+    }
+
+    class Expense {
+        +id
+        +client_uuid
+        +vehicle_id
+        +user_id
+        +entity_id
+        +type
+        +amount
+        +expense_date
+    }
+
+    class Refuel {
+        +id
+        +client_uuid
+        +vehicle_id
+        +user_id
+        +entity_id
+        +refueled_at
+        +total_amount
+    }
+
+    Entity "1" --> "0..*" User : entity_id
+    Entity "1" --> "0..*" Company : entity_id
+    Entity "1" --> "0..*" City : entity_id
+    Entity "1" --> "0..*" Contract : entity_id
+    Entity "1" --> "0..*" Vehicle : entity_id
+    Entity "1" --> "0..*" VehicleRoute : entity_id
+    Entity "1" --> "0..*" ChecklistTemplate : entity_id
+    Entity "1" --> "0..*" ChecklistQuestion : entity_id
+    Entity "1" --> "0..*" Checklist : entity_id
+    Entity "1" --> "0..*" ChecklistAnswer : entity_id
+    Entity "1" --> "0..*" Expense : entity_id
+    Entity "1" --> "0..*" Refuel : entity_id
+
+    Company "1" --> "0..*" User : company_id
+    Company "1" --> "0..*" Vehicle : company_id
+    Company "1" --> "0..*" Contract : contractor_id
+    Company "1" --> "0..*" Contract : contracted_id
+
+    City "1" --> "0..*" Contract : city_id
+    Contract "1" --> "0..*" Vehicle : contract_id
+    Contract "1" --> "0..*" VehicleRoute : contract_id
+
+    User "1" --> "0..*" Checklist : user_id
+    User "1" --> "0..*" VehicleRoute : user_id
+    User "1" --> "0..*" Expense : user_id
+    User "1" --> "0..*" Refuel : user_id
+    User "1" --> "0..*" ChecklistTemplate : created_by
+
+    Vehicle "1" --> "0..*" Checklist : vehicle_id
+    Vehicle "1" --> "0..*" VehicleRoute : vehicle_id
+    Vehicle "1" --> "0..*" Expense : vehicle_id
+    Vehicle "1" --> "0..*" Refuel : vehicle_id
+
+    ChecklistTemplate "1" --> "0..*" ChecklistQuestion : checklist_template_id
+    ChecklistTemplate "1" --> "0..*" Vehicle : checklist_template_id
+    ChecklistTemplate "1" --> "0..*" Checklist : checklist_template_id
+
+    Checklist "1" --> "0..*" ChecklistAnswer : checklist_id
+    ChecklistQuestion "1" --> "0..*" ChecklistAnswer : question_id

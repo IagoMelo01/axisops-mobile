@@ -1,0 +1,62 @@
+flowchart TD
+    A[App inicia] --> B{Tem internet?}
+    B -- Nao --> C[Salvar eventos offline na fila local]
+    C --> D[Gerar client_uuid estavel por registro]
+    D --> E[Separar por endpoint: checklists, checklist_answers, routes]
+    E --> F[Marcar status PENDING e aguardar sync]
+
+    B -- Sim --> G[Iniciar ciclo de sync]
+    F --> G
+
+    G --> H[Adquirir SyncLock]
+    H --> I{Ja existe sync em execucao?}
+    I -- Sim --> J[Abortar ciclo concorrente]
+    I -- Nao --> K[Processar fila 1 a 1 por endpoint]
+
+    K --> L[POST /api/sync/push/checklists]
+    L --> M{errors vazio?}
+    M -- Nao --> N{Erro de validacao?}
+    N -- Sim --> O[Marcar NEEDS_REVIEW]
+    N -- Nao --> P[Marcar RETRY com backoff]
+    O --> Q{Ainda ha itens?}
+    P --> Q
+    M -- Sim --> R[Salvar mapping client_uuid -> checklist_id]
+
+    R --> S[POST /api/sync/push/checklist-answers]
+    S --> T{errors vazio?}
+    T -- Nao --> U{Erro de validacao?}
+    U -- Sim --> O
+    U -- Nao --> P
+    T -- Sim --> V[Marcar resposta como SYNCED]
+
+    V --> W[POST /api/sync/push/routes]
+    W --> X{errors vazio?}
+    X -- Nao --> Y{Erro de validacao?}
+    Y -- Sim --> O
+    Y -- Nao --> P
+    X -- Sim --> Z[Marcar route como SYNCED]
+
+    Z --> Q
+    Q -- Sim --> K
+    Q -- Nao --> AA[Definir since usando server_time da API]
+    AA --> AB[GET /api/sync/pull?since=...&limit=500]
+    AB --> AC[Upsert local por id ou client_uuid]
+    AC --> AD{Pagina cheia?}
+    AD -- Sim --> AA
+    AD -- Nao --> AE[Liberar SyncLock]
+    AE --> AF[Fim do ciclo]
+
+    subgraph Regras Criticas
+        R1[Idempotencia por client_uuid para reenvio seguro]
+        R2[Nao remover da fila antes do ACK sem erro]
+        R3[Answers enviados apos checklist_id estar mapeado]
+        R4[Requests com foto devem ser 1 item por chamada]
+        R5[Status locais: PENDING, SYNCED, RETRY, NEEDS_REVIEW]
+    end
+
+    R1 -.-> L
+    R2 -.-> M
+    R3 -.-> S
+    R4 -.-> L
+    R4 -.-> S
+    R5 -.-> C

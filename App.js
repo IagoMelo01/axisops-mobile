@@ -1,20 +1,35 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import "react-native-gesture-handler";
+
+import React from "react";
+import { StyleSheet, Text, View, SafeAreaView } from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { enableScreens } from "react-native-screens";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { AuthProvider } from "./src/contexts/AuthContext";
+import { EntityProvider } from "./src/contexts/EntityContext";
+import { SyncProvider } from "./src/contexts/SyncContext";
+import AuthStack from "./src/navigation/AuthStack";
+
+import Screen from "./src/components/Screen";
+
+// ativa telas nativas para performance
+enableScreens();
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+        <Screen>
+          <SyncProvider>
+            <AuthProvider>
+              <EntityProvider>
+                <NavigationContainer>
+                  <AuthStack />
+                </NavigationContainer>
+              </EntityProvider>
+            </AuthProvider>
+          </SyncProvider>
+        </Screen>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

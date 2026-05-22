@@ -1,0 +1,6 @@
+The following packages should be updated for best compatibility with the installed expo version:
+  @react-native-community/netinfo@11.5.2 - expected version: 11.4.1
+  expo-local-authentication@14.0.1 - expected version: ~17.0.8
+  expo-network@6.0.1 - expected version: ~8.0.8
+  expo-secure-store@13.0.2 - expected version: ~15.0.8
+Your project may not work correctly until you install the expected versions of the packages.
